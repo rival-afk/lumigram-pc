@@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/dynamic_image.h"
 #include "ui/dynamic_thumbnails.h"
 #include "ui/boxes/edit_factcheck_box.h"
+#include "plugins/dev_tools.h"
 #include "ui/boxes/report_box_graphics.h"
 #include "ui/painter.h"
 #include "ui/rect.h"
@@ -1589,6 +1590,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
 	FillContextMenuItems(result, list, request, hasPollOption);
 
 	if (item) {
+		const auto controller = list->controller();
 		const auto media = item->media();
 		const auto poll = media ? media->poll() : nullptr;
 		if (poll && !poll->closed()) {
@@ -1597,6 +1599,10 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
 			}
 			InsertPollVoteRestrictionsLabel(result.get(), item, poll);
 		}
+		Plugins::DevTools::AddContextMenuItems(
+			result.get(),
+			item,
+			controller);
 	}
 
 	if (hasPollOption) {
