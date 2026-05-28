@@ -1,7 +1,3 @@
-/*
-This file is part of Lumigram Desktop.
-Plugin lifecycle manager — mirrors PluginManager.java on Android.
-*/
 #pragma once
 
 #include <memory>
@@ -16,35 +12,53 @@ struct PluginHandle;
 class PluginInstance;
 
 enum class PluginState {
-	Unloaded,
-	Loaded,
+	Uninstalled,
+	Installed,
+	Validating,
+	Loading,
+	Running,
 	Error,
+	Disabled,
 };
 
 struct PluginInfo {
 	QString id;
+	QString name;
 	QString version;
 	QString path;
-	PluginState state = PluginState::Unloaded;
+	PluginState state = PluginState::Uninstalled;
+};
+
+struct HookResult {
+	bool handled = false;
+	QByteArray data;
+
+	static auto Pass() -> HookResult { return { false, {} }; }
+	static auto Handled(const QByteArray &data = {}) -> HookResult { return { true, data }; }
 };
 
 class Manager {
 public:
 	static Manager &Instance();
 
-	void scan(const QString &pluginsDir);
+	void initialize(const QString &pluginsDir, const QString &dataDir);
+	void scan();
 	bool load(const QString &pluginId);
 	bool unload(const QString &pluginId);
+	bool uninstall(const QString &pluginId);
+
 	void dispatchUpdate(const char *name, int account, const char *json);
 
-	std::vector<PluginInfo> list() const;
-	PluginState state(const QString &pluginId) const;
+	auto list() const -> std::vector<PluginInfo>;
+	auto state(const QString &pluginId) const -> PluginState;
 
 private:
 	Manager() = default;
 	~Manager();
 
 	std::map<QString, std::unique_ptr<PluginInstance>> _plugins;
+	QString _pluginsDir;
+	QString _dataDir;
 };
 
 } // namespace Plugins

@@ -14,6 +14,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_session.h"
 #include "data/data_download_manager.h"
 #include "base/battery_saving.h"
+#include "plugins/plugin_manager.h"
+#include "core/version.h"
 #include "base/event_filter.h"
 #include "base/invoke_queued.h"
 #include "base/concurrent_timer.h"
@@ -301,6 +303,11 @@ void Application::run() {
 	startShortcuts();
 	startEmojiImageLoader();
 	startSystemDarkModeViewer();
+
+	Plugins::Manager::Instance().initialize(
+		cExeDir() + u"/plugins"_q,
+		QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
+	Plugins::Manager::Instance().scan();
 	Media::Player::start(_audio.get());
 
 	if (MediaControlsManager::Supported()) {
